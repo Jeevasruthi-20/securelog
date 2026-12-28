@@ -10,3 +10,5 @@ data/
 .env
 deployment.json
 *.sig
+index.json
+index.json
