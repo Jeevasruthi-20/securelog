@@ -1,11 +1,12 @@
 """One search: verified keyword and time indexes, access control, verified logs."""
 import argparse
+import bisect
 import json
 import time
 
 import mart
 import mbt
-from chain_batches import BATCH_SIZE
+from chain_batches import chain_layout
 from keywords import words_of
 from retrieve import ANALYST, access, admin, alice, ask, carol, serve, sign, w3
 
@@ -40,7 +41,8 @@ def search(user_name, words, first, last):
     end = mbt.to_seconds(last) if last else 2**40
 
     in_range = from_time(start, end)
-    batches = {(seq - 1) // BATCH_SIZE for seq in in_range}
+    firsts = [first for first, _ in chain_layout()]
+    batches = {bisect.bisect_right(firsts, seq) - 1 for seq in in_range}
     if words:
         batches &= from_keywords(words)
 

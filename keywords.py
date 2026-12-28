@@ -9,13 +9,13 @@ from pathlib import Path
 
 from web3 import Web3
 
-from chain_batches import ARTIFACT, BATCH_SIZE
+from chain_batches import ARTIFACT, chain_layout
 from store_logs import DB_FILE, check_row, load_key
 
 # Our choices: the paper gives no values for these
 ALPHA = BETA = GAMMA = 1 / 3
 WINDOW = 2   # eta: neighbours on each side
-TOP_K = 20   # keywords kept per batch
+TOP_K = 40   # keywords kept per batch
 IDF_PLUS_ONE = True  # False = paper's formula. True = our change
 UNUSUAL = ("fail", "invalid", "break-in", "error", "refused")
 STOP = set("the for from and not with port ssh sshd preauth this that was "
@@ -35,7 +35,8 @@ def read_documents():
     key = load_key()
     rows = sqlite3.connect(DB_FILE).execute("SELECT * FROM logs ORDER BY seq")
     messages = [check_row(key, row).message for row in rows]
-    return [messages[i:i + BATCH_SIZE] for i in range(0, len(messages), BATCH_SIZE)]
+    return [messages[first - 1:first - 1 + count]
+            for first, count in chain_layout()]
 
 
 def extract(documents):
