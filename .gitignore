@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+artifacts/
+cache/
+__pycache__/
+data/
+*.db
+*.key
+*.pem
+.env
