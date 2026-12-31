@@ -18,3 +18,11 @@ reports/
 alerts.log
 *.bak
 keys/
+
+backup/
+evidence/
+
+backup/
+evidence/
+
+report_contract.json

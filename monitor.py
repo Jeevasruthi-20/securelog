@@ -9,6 +9,7 @@ from pathlib import Path
 from chain_batches import chain_layout
 from crypto_basics import decrypt
 from detect import compare, current_logs, describe, load_reference
+from ledger import record
 from store_logs import DB_FILE, load_key
 
 REPORTS = Path("reports")
@@ -76,6 +77,7 @@ def monitor(every, once=False):
             path = write_report(findings, seconds)
             alert = f"{stamp} ALERT: {len(findings)} finding(s), report {path}"
             print("\a" + alert)
+            record(path, len(findings))
             with open("alerts.log", "a") as log:
                 log.write(f"{datetime.now():%Y-%m-%d} {alert}\n")
         else:
