@@ -1,4 +1,5 @@
 """Parse a log file, number each line, encrypt it and store it in SQLite."""
+import os
 import sqlite3
 import sys
 from datetime import datetime, timezone
@@ -9,7 +10,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from crypto_basics import decrypt, encrypt
 from record import LogRecord
 
-LOG_FILE = Path("data/OpenSSH_2k.log")
+LOG_FILE = Path(os.environ.get("LOG_FILE", "data/OpenSSH_2k.log"))
 DB_FILE = "logs.db"
 KEY_FILE = Path("keys/aes.key")
 START_YEAR = 2025  # our assumption: the log lines have no year

@@ -5,6 +5,7 @@ import re
 import sqlite3
 import sys
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 from web3 import Web3
@@ -50,6 +51,7 @@ def extract(documents):
                 lines_with[w].add(number)
             number += 1
 
+    @lru_cache(maxsize=None)  # same pair, same answer: compute once
     def similarity(a, b):  # cosine similarity of "which lines contain it"
         shared = len(lines_with[a] & lines_with[b])
         return shared / math.sqrt(len(lines_with[a]) * len(lines_with[b]))

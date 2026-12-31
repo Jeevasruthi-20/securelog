@@ -13,3 +13,8 @@ deployment.json
 index.json
 index.json
 reference.json
+
+reports/
+alerts.log
+*.bak
+keys/

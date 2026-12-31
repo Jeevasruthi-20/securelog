@@ -1,0 +1,41 @@
+>>> setup_all.py  [19.6 s]
+Stored 10000 logs
+Uploaded 131 batches (adaptive), sizes 2 to 195
+Total gas: 17056873  average per batch: 130205
+request 0: analyst reads                    GRANT ok  gas 141729
+request 1: analyst tries to write           DENY  ok  gas 128029
+request 2: auditor outside allowed hours    DENY  ok  gas 128034
+request 3: intern with no policy            DENY  ok  gas 127601
+request 4: unregistered user                DENY  ok  gas 100786
+request 5: analyst after removal            DENY  ok  gas 100786
+Published MART of 202 keywords, gas 44102
+Published MBT root, gas 44125
+>>> store_logs.py store
+>>> chain_batches.py upload
+>>> access_demo.py
+>>> mart.py publish
+>>> mbt.py publish
+>>> detect.py snapshot  [8.3 s]
+Reference saved and matches 131 batch roots
+>>> chain_batches.py check  [11.2 s]
+Checked 131 batches, 0 failed []
+>>> detect.py check  [5.3 s]
+No tampering found
+>>> attack.py edit  [0.4 s]
+Attack done: edit
+>>> detect.py check  [6.1 s]
+EDITED: original log 10 (now number 10)
+>>> attack.py delete  [0.5 s]
+Attack done: delete
+>>> detect.py check  [5.2 s]
+DELETED: original log 100
+>>> attack.py insert  [0.3 s]
+Attack done: insert
+>>> detect.py check  [4.3 s]
+INSERTED: unknown log at number 500
+>>> attack.py move  [0.2 s]
+Attack done: move
+>>> detect.py check  [3.4 s]
+MOVED: original log 300 is now number 1500
+>>> attack.py restore  [0.1 s]
+Database restored

@@ -1,14 +1,13 @@
 """One search: verified keyword and time indexes, access control, verified logs."""
 import argparse
-import bisect
 import json
 import time
+from functools import lru_cache
 
 import mart
 import mbt
-from chain_batches import chain_layout
 from keywords import words_of
-from retrieve import ANALYST, access, admin, alice, ask, carol, serve, sign, w3
+from retrieve import ANALYST, access, admin, alice, ask, carol, serve, sign, store, w3
 
 USERS = {"analyst": alice, "intern": carol}
 
@@ -33,6 +32,26 @@ def from_time(start, end):
     return {seq: h for _, seq, h in mbt.verify(proof, start, end, trusted)}
 
 
+def batches_of(numbers):
+    """Which batches hold these logs? Binary search on the chain itself."""
+    total = store.functions.batchCount().call()
+    get = lru_cache(maxsize=None)(lambda i: store.functions.getBatch(i).call())
+    found, end = set(), 0
+    for seq in sorted(numbers):
+        if seq < end:
+            continue  # same batch as the previous log
+        low, high = 0, total - 1
+        while low < high:
+            middle = (low + high + 1) // 2
+            if get(middle)[2] <= seq:  # [2] is the batch's first log number
+                low = middle
+            else:
+                high = middle - 1
+        found.add(low)
+        end = get(low)[2] + get(low)[3]
+    return found
+
+
 def search(user_name, words, first, last):
     began = time.perf_counter()
     user = USERS[user_name]
@@ -41,8 +60,7 @@ def search(user_name, words, first, last):
     end = mbt.to_seconds(last) if last else 2**40
 
     in_range = from_time(start, end)
-    firsts = [first for first, _ in chain_layout()]
-    batches = {bisect.bisect_right(firsts, seq) - 1 for seq in in_range}
+    batches = batches_of(in_range)
     if words:
         batches &= from_keywords(words)
 
