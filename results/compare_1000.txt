@@ -1,0 +1,22 @@
+Step 19 on 1000 logs
+E2: batch size
+system            batches        gas  average wait (s)  longest wait (s)
+base (fixed 100)       10    1317806             713.2              3371
+ours (adaptive)        40    5219936              84.8               300
+
+E1: finding the changed log (50 random attacks of each type)
+The attacker renumbers the logs afterwards to hide gaps.
+attack     base: detected  base: logs to examine  ours: exact answer
+EDITED           50/50                  100.0             50/50
+DELETED          50/50                  612.0             50/50
+INSERTED         50/50                  645.0             50/50
+MOVED            50/50                  416.0             49/50
+
+Extra cost of E1
+reference file: 74893 bytes
+making it: 2.83 s
+
+E3: check every 10 s, 5 attacks
+seconds from attack to alert: 2.2, 6.8, 5.4, 10.3, 1.5
+average 5.2, longest 10.3
+base: no scheduled check, so nothing is reported until someone checks
